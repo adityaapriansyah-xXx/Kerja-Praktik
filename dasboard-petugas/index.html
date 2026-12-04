@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Petugas — Sistem Kualitas Air PDAM Tirta Keumeuneng Kota Langsa</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="/user/style.css">
+</head>
+<body class="dashboard-body">
+
+  <!-- =========================================================
+       SIDEBAR NAVIGATION (PETUGAS)
+       ========================================================= -->
+  <aside id="sidebar" class="sidebar">
+    <!-- Sidebar Header / Logo -->
+    <div class="sidebar-header">
+      <div class="logo-box">
+        <img src="../pdam.png" alt="Logo PDAM Tirta Keumeuneng" class="sidebar-logo">
+      </div>
+      <div class="brand-info">
+        <span class="brand-title">PDAM TIRTA KEUMEUNENG</span>
+        <span class="brand-sub">PORTAL PETUGAS • KOTA LANGSA</span>
+      </div>
+      <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Tutup Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Navigation Menu Items -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">MENU PETUGAS</div>
+      <ul class="nav-list">
+        <!-- 1. Beranda -->
+        <li class="nav-item">
+          <a href="#beranda" class="nav-link active" data-target="section-beranda">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+            </svg>
+            <span class="nav-text">Beranda</span>
+          </a>
+        </li>
+
+        <!-- 2. Upload Kualitas Air Harian -->
+        <li class="nav-item">
+          <a href="#upload-kualitas" class="nav-link" data-target="section-upload">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="nav-text">Upload Kualitas Air</span>
+            <span class="badge badge-accent">Input Uji</span>
+          </a>
+        </li>
+
+        <!-- 3. Riwayat Laporan -->
+        <li class="nav-item">
+          <a href="#riwayat-laporan" class="nav-link" data-target="section-riwayat">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span class="nav-text">Riwayat Laporan</span>
+            <span class="badge badge-count" id="badgeRiwayatCount">5</span>
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="nav-section-label">PENGATURAN</div>
+      <ul class="nav-list">
+        <!-- 4. Kelola Akun Anda -->
+        <li class="nav-item">
+          <a href="#kelola-akun" class="nav-link" data-target="section-profil">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="nav-text">Kelola Akun Anda</span>
+          </a>
+        </li>
+
+        <!-- 5. Log Out -->
+        <li class="nav-item">
+          <button type="button" id="btnSidebarLogout" class="nav-link nav-link-logout">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="nav-text">Log Out</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Sidebar Footer / Mini Profile Petugas -->
+    <div class="sidebar-user" id="sidebarUserFooterPetugas" style="cursor: pointer;" title="Klik untuk kelola profil">
+      <div class="user-avatar" id="sidebarUserAvatarPetugas">
+        <span class="avatar-initials">AF</span>
+        <img id="sidebarAvatarImgPetugas" class="avatar-img hidden" src="" alt="Avatar">
+      </div>
+      <div class="user-details">
+        <span class="user-name">Ahmad Fauzi, S.Si.</span>
+        <span class="user-role">Petugas Lab • IPA 2 Langsa</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       MAIN CONTENT CONTAINER
+       ========================================================= -->
+  <div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="sidebarToggleBtn" class="topbar-toggle" aria-label="Toggle Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div class="page-title-group">
+          <span class="page-breadcrumb">PDAM TIRTA KEUMEUNENG / PETUGAS</span>
+          <h1 id="currentSectionTitle" class="current-section-title">Beranda</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Live Clock -->
+        <div class="live-clock" id="liveClock" title="Waktu Petugas">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span id="clockDisplay">28 Okt 2026 • 00:00 WIB</span>
+        </div>
+
+
+
+        <!-- User Profile Pill -->
+        <div class="topbar-user" id="topbarUserPillPetugas" title="Klik untuk kelola profil">
+          <div class="user-avatar-sm" id="topbarUserAvatarPetugas">
+            <span class="avatar-initials">AF</span>
+            <img id="topbarAvatarImgPetugas" class="avatar-img hidden" src="" alt="Avatar">
+          </div>
+          <span class="user-name-sm">Ahmad Fauzi</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY (SECTIONS) -->
+    <main class="content-body">
+      
+      <!-- Toast Container -->
+      <div id="toastContainer" class="toast-container"></div>
+
+      <!-- =======================================================
+           1. SECTION: BERANDA (OVERVIEW)
+           ======================================================= -->
+      <section id="section-beranda" class="content-section active">
+        <!-- Welcome Hero Banner -->
+        <div class="welcome-banner">
+          <div class="banner-content">
+            <div class="banner-badge">SISTEM MONITORING KUALITAS AIR PRODUKSI</div>
+            <h2 class="banner-heading">Selamat Datang, Petugas Laboratorium</h2>
+            <p class="banner-sub">
+              Pantau kepatuhan baku mutu air harian (TURBIDITY, TDS, PH, TEMPERATUR), status kesiapan instalasi pengolahan, serta laporan teknis petugas Kota Langsa.
+            </p>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-outline" id="btnQuickExport">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Unduh Rekap Harian
+            </button>
+            <button type="button" class="btn btn-primary nav-quick-jump" data-target="section-upload">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Input Data Kualitas
+            </button>
+          </div>
+        </div>
+
+        <!-- Charts and Plant Status Row -->
+        <div class="dashboard-row">
+          <!-- Parameter Trend Chart Card -->
+          <div class="card chart-card" style="width: 100%;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Tren Kualitas Air Hari Ini</h3>
+                <p class="card-subtitle">Pengambilan sampel berkala per 3 jam di Instalasi Pengolahan Air (IPA)</p>
+              </div>
+              <div class="chart-switcher">
+                <button type="button" class="chart-tab active" data-param="turbidity">Turbidity</button>
+                <button type="button" class="chart-tab" data-param="ph">pH</button>
+                <button type="button" class="chart-tab" data-param="tds">TDS</button>
+                <button type="button" class="chart-tab" data-param="temp">Temperatur</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <!-- SVG Custom Interactive Dynamic Chart -->
+                <svg id="trendSvgChart" viewBox="0 0 700 240" class="svg-trend-chart">
+                  <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00a8ff" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#00a8ff" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Horizontal Grid Lines -->
+                  <line x1="50" y1="30" x2="680" y2="30" stroke="#1f3352" stroke-dasharray="4"/>
+                  <line x1="50" y1="80" x2="680" y2="80" stroke="#1f3352" stroke-dasharray="4"/>
+                  <line x1="50" y1="130" x2="680" y2="130" stroke="#1f3352" stroke-dasharray="4"/>
+                  <line x1="50" y1="180" x2="680" y2="180" stroke="#1f3352" stroke-dasharray="4"/>
+                  
+                  <!-- Area & Line path (controlled via JS) -->
+                  <path id="chartArea" d="" fill="url(#chartGradient)"></path>
+                  <path id="chartLine" d="" fill="none" stroke="#00a8ff" stroke-width="3" stroke-linecap="round"></path>
+                  
+                  <!-- Dynamic Data Points -->
+                  <g id="chartPoints"></g>
+
+                  <!-- X-Axis Labels -->
+                  <text x="75" y="215" fill="#889cb5" font-size="11">03:00</text>
+                  <text x="175" y="215" fill="#889cb5" font-size="11">06:00</text>
+                  <text x="275" y="215" fill="#889cb5" font-size="11">09:00</text>
+                  <text x="375" y="215" fill="#889cb5" font-size="11">12:00</text>
+                  <text x="475" y="215" fill="#889cb5" font-size="11">15:00</text>
+                  <text x="575" y="215" fill="#889cb5" font-size="11">18:00</text>
+                  <text x="650" y="215" fill="#889cb5" font-size="11">21:00</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan Baku Mutu Air (Read-Only) -->
+        <div class="card mt-4" style="padding: 0; margin-bottom: 24px;">
+          <div class="card-header" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <div>
+              <h3 class="card-title">📋 Panduan Baku Mutu Air — Referensi Input Data</h3>
+              <p class="card-subtitle">Nilai ambang batas parameter berdasarkan <strong>Permenkes RI No. 2 Tahun 2023</strong>. Pastikan data yang diinput petugas sesuai standar berikut.</p>
+            </div>
+            <span class="badge badge-info" style="white-space:nowrap;">Hanya Panduan</span>
+          </div>
+          <div class="card-body">
+            <div class="baku-mutu-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+
+              <!-- Turbidity -->
+              <div style="background: rgba(0,168,255,0.07); border: 1px solid rgba(0,168,255,0.2); border-radius: 12px; padding: 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                  <div style="width:36px; height:36px; border-radius:8px; background:rgba(0,168,255,0.15); display:flex; align-items:center; justify-content:center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a8ff" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                  </div>
+                  <span style="font-size:11px; font-weight:700; letter-spacing:0.5px; color:var(--text-dim);">TURBIDITY</span>
+                </div>
+                <div style="font-size:22px; font-weight:800; color:#00a8ff; margin-bottom:2px;">&le; 3.0 <span style="font-size:13px; font-weight:600;">NTU</span></div>
+                <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Kekeruhan air olahan</div>
+                <div style="font-size:11px; color:#4ade80; background:rgba(74,222,128,0.1); border-radius:20px; padding:2px 10px; display:inline-block;">✓ Isi kolom Turbidity</div>
+              </div>
+
+              <!-- TDS -->
+              <div style="background: rgba(0,230,118,0.07); border: 1px solid rgba(0,230,118,0.2); border-radius: 12px; padding: 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                  <div style="width:36px; height:36px; border-radius:8px; background:rgba(0,230,118,0.15); display:flex; align-items:center; justify-content:center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e676" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
+                  </div>
+                  <span style="font-size:11px; font-weight:700; letter-spacing:0.5px; color:var(--text-dim);">TDS</span>
+                </div>
+                <div style="font-size:22px; font-weight:800; color:#00e676; margin-bottom:2px;">&le; 300 <span style="font-size:13px; font-weight:600;">MG/L</span></div>
+                <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Zat padat terlarut</div>
+                <div style="font-size:11px; color:#4ade80; background:rgba(74,222,128,0.1); border-radius:20px; padding:2px 10px; display:inline-block;">✓ Isi kolom TDS</div>
+              </div>
+
+              <!-- PH -->
+              <div style="background: rgba(250,204,21,0.07); border: 1px solid rgba(250,204,21,0.2); border-radius: 12px; padding: 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                  <div style="width:36px; height:36px; border-radius:8px; background:rgba(250,204,21,0.15); display:flex; align-items:center; justify-content:center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  </div>
+                  <span style="font-size:11px; font-weight:700; letter-spacing:0.5px; color:var(--text-dim);">DERAJAT KEASAMAN (PH)</span>
+                </div>
+                <div style="font-size:22px; font-weight:800; color:#facc15; margin-bottom:2px;">6.5 – 8.5 <span style="font-size:13px; font-weight:600;">pH</span></div>
+                <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Rentang netral aman</div>
+                <div style="font-size:11px; color:#4ade80; background:rgba(74,222,128,0.1); border-radius:20px; padding:2px 10px; display:inline-block;">✓ Isi kolom pH</div>
+              </div>
+
+              <!-- Temperatur -->
+              <div style="background: rgba(251,146,60,0.07); border: 1px solid rgba(251,146,60,0.2); border-radius: 12px; padding: 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                  <div style="width:36px; height:36px; border-radius:8px; background:rgba(251,146,60,0.15); display:flex; align-items:center; justify-content:center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
+                  </div>
+                  <span style="font-size:11px; font-weight:700; letter-spacing:0.5px; color:var(--text-dim);">TEMPERATUR</span>
+                </div>
+                <div style="font-size:22px; font-weight:800; color:#fb923c; margin-bottom:2px;">&plusmn;3 <span style="font-size:13px; font-weight:600;">°C</span></div>
+                <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Toleransi dari suhu udara</div>
+                <div style="font-size:11px; color:#4ade80; background:rgba(74,222,128,0.1); border-radius:20px; padding:2px 10px; display:inline-block;">✓ Isi kolom Temperatur</div>
+              </div>
+
+            </div>
+            <!-- Info footer -->
+            <div style="margin-top:14px; padding:12px 16px; background:rgba(255,255,255,0.03); border-radius:10px; border-left: 3px solid #00a8ff; display:flex; align-items:flex-start; gap:10px;">
+              <span style="font-size:18px;">ℹ️</span>
+              <p style="margin:0; font-size:12px; color:var(--text-dim); line-height:1.6;">
+                Nilai di atas adalah <strong style="color:var(--text-primary);">batas maksimum/rentang aman</strong> yang wajib dipenuhi saat input data. Sistem akan otomatis menandai data <span style="color:#f87171;">Tidak Memenuhi Baku Mutu</span> jika nilai melebihi ambang batas ini. Dasar hukum: <strong style="color:var(--text-primary);">Permenkes RI No. 2 Tahun 2023</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Water Quality Submissions Table -->
+        <div class="card table-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Pemeriksaan Kualitas Air Terbaru Hari Ini</h3>
+              <p class="card-subtitle">Hasil sampling uji laboratorium dan titik intake yang dimasukkan petugas lapangan</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline nav-quick-jump" data-target="section-riwayat">
+              Lihat Semua Riwayat &rarr;
+            </button>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>WAKTU & TANGGAL</th>
+                    <th>TITIK PENGAMBILAN</th>
+                    <th>TURBIDITY</th>
+                    <th>TDS</th>
+                    <th>PH</th>
+                    <th>TEMPERATUR</th>
+                    <th>PETUGAS</th>
+                    <th>STATUS MUTU</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="petugasRecentTableBody">
+                  <!-- Rendered via script.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           2. SECTION: UPLOAD KUALITAS AIR HARIAN
+           ======================================================= -->
+      <section id="section-upload" class="content-section">
+        <div class="section-top-bar">
+          <div>
+            <h2 class="section-title">Upload Hasil Pengujian Kualitas Air Harian</h2>
+            <p class="section-desc">Masukkan hasil pengukuran parameter fisik dan kimia laboratorium beserta foto bukti dokumentasi.</p>
+          </div>
+        </div>
+
+        <div class="upload-grid-layout">
+          <!-- Left: Main Input Form -->
+          <div class="card p-4">
+            <h3 class="card-title mb-3">Formulir Pemeriksaan Laboratorium</h3>
+            
+            <form id="formUploadKualitas">
+              <!-- Titik Sampling & Waktu -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="titikSamplingSelect">Titik Pengambilan Sampel *</label>
+                  <select id="titikSamplingSelect" class="form-control" required>
+                    <option value="" disabled selected>Pilih Titik Sampling</option>
+                    <option value="WTP 1">WTP 1</option>
+                    <option value="WTP 2">WTP 2</option>
+                    <option value="WTP 3">WTP 3</option>
+                    <option value="WTP 4">WTP 4</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="waktuSamplingInput">Waktu & Tanggal Pengambilan *</label>
+                  <input type="text" id="waktuSamplingInput" class="form-control" readonly>
+                </div>
+              </div>
+
+              <!-- 4 Parameters Input with Live Feedback -->
+              <div class="params-input-grid">
+                <!-- Parameter 1: Turbidity -->
+                <div class="form-group param-box">
+                  <div class="param-header-label">
+                    <label class="form-label" for="inputParamTurbidity">TURBIDITY (KEKERUHAN) *</label>
+                    <span id="badgeCheckTurbidity" class="status-pill success">Baku Mutu &le; 3.0</span>
+                  </div>
+                  <div class="input-with-unit">
+                    <input type="number" step="0.01" id="inputParamTurbidity" class="form-control" placeholder="0.00" required>
+                    <span class="input-unit">NTU</span>
+                  </div>
+                  <small class="form-hint">Standar Permenkes: Maksimal 3.0 NTU</small>
+                </div>
+
+                <!-- Parameter 2: TDS -->
+                <div class="form-group param-box">
+                  <div class="param-header-label">
+                    <label class="form-label" for="inputParamTds">TDS (ZAT PADAT TERLARUT) *</label>
+                    <span id="badgeCheckTds" class="status-pill success">Baku Mutu &le; 300</span>
+                  </div>
+                  <div class="input-with-unit">
+                    <input type="number" step="1" id="inputParamTds" class="form-control" placeholder="0" required>
+                    <span class="input-unit">MG/L</span>
+                  </div>
+                  <small class="form-hint">Standar Permenkes: Maksimal 300 mg/L</small>
+                </div>
+
+                <!-- Parameter 3: pH -->
+                <div class="form-group param-box">
+                  <div class="param-header-label">
+                    <label class="form-label" for="inputParamPh">DERAJAT KEASAMAN (PH) *</label>
+                    <span id="badgeCheckPh" class="status-pill success">Standar 6.5 – 8.5</span>
+                  </div>
+                  <div class="input-with-unit">
+                    <input type="number" step="0.01" id="inputParamPh" class="form-control" placeholder="7.00" required>
+                    <span class="input-unit">pH</span>
+                  </div>
+                  <small class="form-hint">Netral & tidak korosif terhadap pipa</small>
+                </div>
+
+                <!-- Parameter 4: Temperatur -->
+                <div class="form-group param-box">
+                  <div class="param-header-label">
+                    <label class="form-label" for="inputParamTemp">TEMPERATUR AIR *</label>
+                    <span id="badgeCheckTemp" class="status-pill success">Normal &plusmn; 3°C</span>
+                  </div>
+                  <div class="input-with-unit">
+                    <input type="number" step="0.1" id="inputParamTemp" class="form-control" placeholder="27.0" required>
+                    <span class="input-unit">°C</span>
+                  </div>
+                  <small class="form-hint">Toleransi suhu udara lingkungan</small>
+                </div>
+              </div>
+
+              <!-- 4 Upload Foto Bukti Parameter Grid (NTU, TDS, PH, TEMPERATUR) -->
+              <div class="form-group mt-3">
+                <div class="upload-section-title-group">
+                  <label class="form-label">DOKUMENTASI FOTO BUKTI PENGUJIAN (4 PARAMETER) *</label>
+                  <span class="upload-badge-req">4 Foto Lengkap</span>
+                </div>
+                <p class="form-hint mb-3">Unggah foto hasil pengukuran alat uji untuk masing-masing parameter fisik & kimia:</p>
+                
+                <div class="upload-photos-grid">
+                  <!-- 1. Foto Turbidity -->
+                  <div class="photo-card" id="cardPhotoTurbidity">
+                    <div class="photo-card-header">
+                      <span class="photo-param-tag turbidity">1. TURBIDITY (NTU)</span>
+                      <span class="photo-status" id="statusTurbidityPhoto">Belum Ada</span>
+                    </div>
+                    <div class="dropzone-box" id="dropzoneTurbidity">
+                      <input type="file" id="filePhotoTurbidity" accept="image/*" class="file-hidden">
+                      <div class="dropzone-empty" id="emptyTurbidity">
+                        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                        <strong class="dropzone-text">Foto Bukti NTU</strong>
+                        <span class="dropzone-sub">Layar Turbidimeter</span>
+                      </div>
+                      <div class="dropzone-preview hidden" id="previewTurbidity">
+                        <img id="imgPreviewTurbidity" src="" alt="Bukti Turbidity">
+                        <button type="button" class="btn btn-sm btn-danger btn-remove-param-photo" data-target="Turbidity">Hapus / Ganti</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Foto TDS -->
+                  <div class="photo-card" id="cardPhotoTds">
+                    <div class="photo-card-header">
+                      <span class="photo-param-tag tds">2. TDS (MG/L)</span>
+                      <span class="photo-status" id="statusTdsPhoto">Belum Ada</span>
+                    </div>
+                    <div class="dropzone-box" id="dropzoneTds">
+                      <input type="file" id="filePhotoTds" accept="image/*" class="file-hidden">
+                      <div class="dropzone-empty" id="emptyTds">
+                        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                        <strong class="dropzone-text">Foto Bukti TDS</strong>
+                        <span class="dropzone-sub">Layar TDS Meter</span>
+                      </div>
+                      <div class="dropzone-preview hidden" id="previewTds">
+                        <img id="imgPreviewTds" src="" alt="Bukti TDS">
+                        <button type="button" class="btn btn-sm btn-danger btn-remove-param-photo" data-target="Tds">Hapus / Ganti</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Foto pH -->
+                  <div class="photo-card" id="cardPhotoPh">
+                    <div class="photo-card-header">
+                      <span class="photo-param-tag ph">3. DERAJAT PH</span>
+                      <span class="photo-status" id="statusPhPhoto">Belum Ada</span>
+                    </div>
+                    <div class="dropzone-box" id="dropzonePh">
+                      <input type="file" id="filePhotoPh" accept="image/*" class="file-hidden">
+                      <div class="dropzone-empty" id="emptyPh">
+                        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <strong class="dropzone-text">Foto Bukti pH</strong>
+                        <span class="dropzone-sub">pH Meter / Indikator</span>
+                      </div>
+                      <div class="dropzone-preview hidden" id="previewPh">
+                        <img id="imgPreviewPh" src="" alt="Bukti pH">
+                        <button type="button" class="btn btn-sm btn-danger btn-remove-param-photo" data-target="Ph">Hapus / Ganti</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4. Foto Temperatur -->
+                  <div class="photo-card" id="cardPhotoTemp">
+                    <div class="photo-card-header">
+                      <span class="photo-param-tag temp">4. TEMPERATUR (°C)</span>
+                      <span class="photo-status" id="statusTempPhoto">Belum Ada</span>
+                    </div>
+                    <div class="dropzone-box" id="dropzoneTemp">
+                      <input type="file" id="filePhotoTemp" accept="image/*" class="file-hidden">
+                      <div class="dropzone-empty" id="emptyTemp">
+                        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                        <strong class="dropzone-text">Foto Bukti Temp</strong>
+                        <span class="dropzone-sub">Termometer Air</span>
+                      </div>
+                      <div class="dropzone-preview hidden" id="previewTemp">
+                        <img id="imgPreviewTemp" src="" alt="Bukti Temperatur">
+                        <button type="button" class="btn btn-sm btn-danger btn-remove-param-photo" data-target="Temp">Hapus / Ganti</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Catatan Tambahan -->
+              <div class="form-group">
+                <label class="form-label" for="catatanPemeriksaan">Keterangan / Kondisi Fisik Air</label>
+                <textarea id="catatanPemeriksaan" class="form-control" rows="2" placeholder="Contoh: Air jernih tidak berbau, koagulasi flok mengendap sempurna pada bak clarifier..."></textarea>
+              </div>
+
+              <!-- Submit Buttons -->
+              <div class="form-actions-right">
+                <button type="reset" class="btn btn-outline" id="btnResetForm">Reset Form</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitKualitas">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Kirim & Simpan Laporan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live Diagnostic & Status Preview Card -->
+          <div class="live-preview-column">
+            <!-- Summary Assessment Card -->
+            <div class="card p-4 status-preview-card">
+              <div class="status-preview-header">
+                <span class="preview-badge-label">PREDIKSI STATUS MUTU</span>
+                <span id="liveStatusBadge" class="status-pill success">✓ MEMENUHI BAKU MUTU</span>
+              </div>
+              <h4 id="liveStatusTitle" class="live-status-title">Air Bersih Memenuhi Standar</h4>
+              <p id="liveStatusDesc" class="live-status-desc">
+                Seluruh nilai parameter yang dimasukkan berada dalam ambang batas toleransi Peraturan Menteri Kesehatan RI No. 2 Tahun 2023.
+              </p>
+
+              <div class="live-params-summary">
+                <div class="param-row">
+                  <span>Kekeruhan:</span>
+                  <strong id="summaryTurbidity">- NTU</strong>
+                </div>
+                <div class="param-row">
+                  <span>Zat Padat Terlarut:</span>
+                  <strong id="summaryTds">- mg/L</strong>
+                </div>
+                <div class="param-row">
+                  <span>Derajat pH:</span>
+                  <strong id="summaryPh">-</strong>
+                </div>
+                <div class="param-row">
+                  <span>Temperatur:</span>
+                  <strong id="summaryTemp">- °C</strong>
+                </div>
+              </div>
+
+              <div class="petugas-stamp">
+                <div class="stamp-icon">🛡️</div>
+                <div class="stamp-text">
+                  <span>Terverifikasi oleh Petugas:</span>
+                  <strong>Ahmad Fauzi, S.Si. (NIP: 19890412 201503 1 002)</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Guidelines -->
+            <div class="card p-4">
+              <h4 class="card-title mb-2">Panduan Pengisian Bagi Petugas</h4>
+              <ul class="guide-list">
+                <li>Gunakan kuvet bersih dan bebas goresan saat menggunakan alat turbidimeter digital.</li>
+                <li>Kalibrasi elektroda pH meter menggunakan larutan buffer pH 7.00 sebelum pengukuran.</li>
+                <li>Foto bukti wajib memperlihatkan angka indikator alat uji dengan pencahayaan jelas.</li>
+                <li>Jika terjadi anomali (Turbidity > 3 NTU), segera laporkan ke Admin dan Operator Dosing Koagulan.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           3. SECTION: RIWAYAT LAPORAN
+           ======================================================= -->
+      <section id="section-riwayat" class="content-section">
+        <div class="section-top-bar">
+          <div>
+            <h2 class="section-title">Riwayat Laporan Kualitas Air</h2>
+            <p class="section-desc">Daftar rekaman seluruh hasil pengujian sampel air yang telah Anda laporkan ke database pusat.</p>
+          </div>
+          <div class="export-dropdown-wrap" id="petugasExportDropdownWrap">
+            <button type="button" class="btn btn-outline" id="btnExportPetugasCSV" title="Unduh laporan pengujian berbentuk tabel Excel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Unduh Excel (Tabel)
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="export-dropdown-menu" id="petugasExportDropdownMenu">
+              <div class="export-dropdown-header">Pilih Rentang Waktu (Excel .xls)</div>
+              <button class="export-dropdown-item" id="petugasExportHarian">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                Harian (Hari ini)
+              </button>
+              <button class="export-dropdown-item" id="petugasExportMingguan">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Mingguan (7 Hari)
+              </button>
+              <button class="export-dropdown-item" id="petugasExportBulanan">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Bulanan (Bulan ini)
+              </button>
+              <button class="export-dropdown-item" id="petugasExportTahunan">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Tahunan (Tahun ini)
+              </button>
+              <div class="export-dropdown-divider"></div>
+              <button class="export-dropdown-item" id="petugasExportSemua">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Semua Data Saya
+              </button>
+              <button class="export-dropdown-item" id="petugasExportCustom">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="11" y2="18"></line><polyline points="15 15 18 18 22 14"></polyline></svg>
+                Rentang Kustom...
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header search-filter-bar">
+            <div class="search-box">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="searchRiwayatInput" placeholder="Cari kode sample, titik lokasi, atau tanggal...">
+            </div>
+            <div class="filter-group">
+              <select id="filterRentangWaktuPetugas" class="filter-select" title="Filter Rentang Waktu">
+                <option value="all">Semua Waktu</option>
+                <option value="harian">Harian (Hari ini)</option>
+                <option value="mingguan">Mingguan (7 Hari)</option>
+                <option value="bulanan">Bulanan (Bulan ini)</option>
+                <option value="tahunan">Tahunan (Tahun ini)</option>
+              </select>
+              <select id="filterRiwayatLokasi" class="filter-select">
+                <option value="all">Semua Titik Sampling</option>
+                <option value="WTP 1">WTP 1</option>
+                <option value="WTP 2">WTP 2</option>
+                <option value="WTP 3">WTP 3</option>
+                <option value="WTP 4">WTP 4</option>
+              </select>
+              <select id="filterRiwayatStatus" class="filter-select">
+                <option value="all">Semua Status Mutu</option>
+                <option value="Memenuhi Baku Mutu">Memenuhi Baku Mutu</option>
+                <option value="Perhatian / Anomali">Perhatian / Anomali</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>NO. SAMPLE</th>
+                    <th>WAKTU & TANGGAL</th>
+                    <th>TITIK PENGAMBILAN</th>
+                    <th>TURBIDITY</th>
+                    <th>TDS</th>
+                    <th>PH</th>
+                    <th>TEMPERATUR</th>
+                    <th>FOTO BUKTI</th>
+                    <th>STATUS MUTU</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="riwayatTableBody">
+                  <!-- Populated via script.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- =======================================================
+           5. SECTION: KELOLA AKUN ANDA (PROFIL PETUGAS)
+           ======================================================= -->
+      <section id="section-profil" class="content-section">
+        <div class="section-top-bar">
+          <div>
+            <h2 class="section-title">Kelola Akun Petugas</h2>
+            <p class="section-desc">Perbarui informasi profil kedinasan, kontak WhatsApp darurat, dan kata sandi akun Anda.</p>
+          </div>
+        </div>
+
+        <div class="profile-layout-grid">
+          <!-- Profile Card Left -->
+          <div class="card profile-info-card">
+            <div class="profile-avatar-big" id="profileAvatarBigPetugas" title="Klik untuk ganti foto profil">
+              <span class="avatar-initials">AF</span>
+              <img id="profileAvatarBigImgPetugas" class="avatar-img hidden" src="" alt="Foto Profil">
+              <label for="inputAvatarPhotoPetugas" class="avatar-edit-overlay">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                <span>Ubah</span>
+              </label>
+              <input type="file" id="inputAvatarPhotoPetugas" accept="image/*" class="file-hidden-avatar">
+            </div>
+
+            <div class="avatar-actions-group">
+              <label for="inputAvatarPhotoPetugas" class="btn btn-sm btn-outline avatar-btn-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Ganti Foto
+              </label>
+              <button type="button" id="btnRemoveAvatarPetugas" class="btn btn-sm btn-outline-danger avatar-btn-remove hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Hapus
+              </button>
+            </div>
+
+            <h3 class="profile-name-big" id="profileCardNamePetugas">Ahmad Fauzi, S.Si.</h3>
+            <p class="profile-role-big" id="profileCardRolePetugas">Analis Laboratorium & Kualitas Air</p>
+            <span class="status-badge-pill success">Petugas Terdaftar Aktif</span>
+            
+            <div class="profile-meta-list">
+              <div class="meta-item">
+                <span class="meta-label">NIP Petugas:</span>
+                <span class="meta-val" id="profileCardNipPetugas">19890412 201503 1 002</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Penempatan Kerja:</span>
+                <span class="meta-val" id="profileCardDivisiPetugas">IPA 2 Tirta Keumeuneng & Lab Pusat</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Username Akun:</span>
+                <span class="meta-val" id="profileCardUsernamePetugas">petugas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Forms Right -->
+          <div class="profile-forms-column">
+            <!-- Biodata Form -->
+            <div class="card p-4">
+              <h3 class="card-title mb-3">Data Pribadi Petugas</h3>
+              <form id="formEditProfilePetugas">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" id="petugasFullName" class="form-control" value="Ahmad Fauzi, S.Si." required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="petugasUsername" class="form-control" value="petugas_fauzi" required>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Nomor WhatsApp Petugas</label>
+                    <input type="tel" id="petugasWa" class="form-control" value="081269348123" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email Kedinasan</label>
+                    <input type="email" id="petugasEmail" class="form-control" value="ahmad.fauzi@pdamlangsa.co.id" required>
+                  </div>
+                </div>
+
+                <div class="form-actions-right">
+                  <button type="submit" class="btn btn-primary">Simpan Biodata</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Password Form -->
+            <div class="card p-4 mt-4">
+              <h3 class="card-title mb-3">Ubah Kata Sandi Akun</h3>
+              <form id="formChangePasswordPetugas">
+                <div class="form-group">
+                  <label class="form-label">Kata Sandi Saat Ini</label>
+                  <input type="password" id="currentPassPetugas" class="form-control" placeholder="Masukkan kata sandi lama" required>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Kata Sandi Baru</label>
+                    <input type="password" id="newPassPetugas" class="form-control" placeholder="Minimal 6 karakter" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Konfirmasi Kata Sandi Baru</label>
+                    <input type="password" id="confirmPassPetugas" class="form-control" placeholder="Ulangi kata sandi baru" required>
+                  </div>
+                </div>
+
+                <div class="form-actions-right">
+                  <button type="submit" class="btn btn-primary">Perbarui Kata Sandi</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+
+
+
+  <!-- 2. MODAL: LIHAT DETAIL & BUKTI FOTO -->
+  <div id="modalDetailFoto" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Bukti Pemeriksaan Laboratorium</h3>
+        <button type="button" class="modal-close modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="detailFotoContent">
+        <!-- Rendered via JS -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary modal-close-btn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MODAL: LOG OUT KONFIRMASI -->
+  <div id="modalLogout" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-confirm">
+      <div class="modal-header">
+        <h3 class="modal-title">Konfirmasi Log Out</h3>
+        <button type="button" class="modal-close modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Apakah Anda yakin ingin keluar dari akun Petugas? Pastikan seluruh pengujian sampel air pada shift Anda telah disimpan.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close-btn">Batal</button>
+        <button type="button" id="confirmLogoutBtn" class="btn btn-danger">Ya, Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT CUSTOM RANGE PETUGAS -->
+  <div id="modalPetugasExportCustom" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;vertical-align:middle;color:var(--cyan-accent)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Unduh Laporan Rentang Kustom
+        </h3>
+        <button type="button" class="modal-close modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:18px;">Tentukan rentang tanggal untuk mengekspor rekap laporan pengujian kualitas air Anda dalam format Tabel Excel (.xls) atau CSV.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+          <div class="form-group">
+            <label class="form-label">Tanggal Mulai</label>
+            <input type="date" id="petugasExportDateFrom" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Akhir</label>
+            <input type="date" id="petugasExportDateTo" class="form-input">
+          </div>
+        </div>
+        <div id="petugasExportCustomInfo" style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--cyan-accent);display:none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span id="petugasExportCustomInfoText"></span>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline modal-close-btn">Batal</button>
+        <button type="button" id="btnDoPetugasExportCustomCSV" class="btn btn-outline" title="Unduh data mentah format CSV">
+          Unduh CSV
+        </button>
+        <button type="button" id="btnDoPetugasExportCustom" class="btn btn-primary" title="Unduh data berformat tabel rapi Excel">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Unduh Tabel Excel (.xls)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Logic -->
+  <script src="/user/script.js"></script>
+</body>
+</html>

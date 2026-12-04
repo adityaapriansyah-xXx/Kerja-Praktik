@@ -1,0 +1,761 @@
+/* =======================================================
+   LOGIN PAGE STYLES - PERUMDA AIR MINUM KOTA LANGSA
+   Sistem Pelaporan Kualitas Air (PDAM Tirta Keumuneng)
+   ======================================================= */
+
+:root {
+  /* Color Palette matching exact design */
+  --bg-dark: #071526;
+  --bg-panel: #0a192e;
+  --bg-input: #122137;
+  --border-input: #1b2f4c;
+  --border-input-focus: #00a8ff;
+  
+  --primary-blue: #0077f6;
+  --primary-blue-gradient: linear-gradient(90deg, #0088ff 0%, #0060e6 100%);
+  --cyan-accent: #00a8ff;
+  --cyan-label: #38bdf8;
+  
+  --text-white: #ffffff;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --text-placeholder: #52637a;
+
+  --card-glass-bg: rgba(9, 25, 47, 0.82);
+  --card-glass-border: rgba(56, 189, 248, 0.22);
+
+  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --transition-speed: 0.25s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-family);
+  background-color: var(--bg-dark);
+  color: var(--text-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =======================================================
+   CONTAINER & LAYOUT
+   ======================================================= */
+.login-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+}
+
+/* =======================================================
+   LEFT PANEL (LOGIN FORM)
+   ======================================================= */
+.left-panel {
+  flex: 0 0 46%;
+  max-width: 580px;
+  min-width: 420px;
+  background-color: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 48px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.35);
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 410px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Logo Card */
+.logo-card {
+  width: fit-content;
+  background: #ffffff;
+  padding: 14px 24px;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-speed);
+}
+
+.logo-card:hover {
+  transform: translateY(-2px);
+}
+
+.pdam-logo-img {
+  width: 155px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Heading Section */
+.heading-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.main-heading {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  color: var(--text-white);
+  text-transform: uppercase;
+}
+
+.highlight-cyan {
+  font-size: 40px;
+  color: var(--cyan-accent);
+  background: linear-gradient(90deg, #00b4d8 0%, #0096fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.sub-description {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* Form Styles */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Role Selector Tabs (Admin vs Petugas) */
+.role-selector-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(18, 33, 55, 0.5);
+  border: 1px solid var(--border-input);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.role-selector-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.role-tab {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition-speed);
+}
+
+.role-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-white);
+}
+
+.role-tab.active {
+  background: linear-gradient(135deg, #0088ff 0%, #0060e6 100%);
+  color: #ffffff;
+  border-color: #00a8ff;
+  box-shadow: 0 4px 14px rgba(0, 119, 246, 0.45);
+}
+
+.role-tab-icon {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.role-hint-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  transition: all var(--transition-speed);
+}
+
+.role-hint-badge.admin {
+  background: rgba(0, 168, 255, 0.12);
+  border: 1px solid rgba(0, 168, 255, 0.25);
+  color: #7dd3fc;
+}
+
+.role-hint-badge.petugas {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #86efac;
+}
+
+/* Demo Accounts Helper */
+.demo-accounts-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.demo-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.8px;
+}
+
+.demo-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-demo-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all var(--transition-speed);
+}
+
+.btn-demo-pill strong {
+  color: var(--cyan-accent);
+}
+
+.btn-demo-pill:hover {
+  background: rgba(0, 168, 255, 0.15);
+  border-color: var(--cyan-accent);
+  color: #ffffff;
+}
+
+/* Alert Notification */
+.alert-box {
+  display: none;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  animation: fadeIn 0.3s ease;
+}
+
+.alert-box.error {
+  display: block;
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.alert-box.success {
+  display: block;
+  background-color: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  color: var(--cyan-label);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  padding: 0 16px;
+  height: 50px;
+  transition: all var(--transition-speed);
+}
+
+.input-container:focus-within {
+  border-color: var(--border-input-focus);
+  background-color: #15273f;
+  box-shadow: 0 0 0 3px rgba(0, 168, 255, 0.22);
+}
+
+.input-icon {
+  color: var(--text-dim);
+  margin-right: 12px;
+  flex-shrink: 0;
+  transition: color var(--transition-speed);
+}
+
+.input-container:focus-within .input-icon {
+  color: var(--cyan-accent);
+}
+
+.form-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  width: 100%;
+}
+
+.form-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+/* Password Toggle Button */
+.toggle-password {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-speed);
+}
+
+.toggle-password:hover {
+  color: var(--text-white);
+}
+
+/* Submit Login Button */
+.btn-login {
+  background: var(--primary-blue-gradient);
+  border: none;
+  border-radius: 12px;
+  height: 50px;
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-speed);
+  box-shadow: 0 4px 15px rgba(0, 119, 246, 0.35);
+  margin-top: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-login:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 8px 25px rgba(0, 119, 246, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-login:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgba(0, 119, 246, 0.4);
+}
+
+.btn-login:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Loading Spinner */
+.spinner {
+  animation: rotate 1.8s linear infinite;
+  width: 22px;
+  height: 22px;
+}
+
+.spinner .path {
+  stroke: #ffffff;
+  stroke-linecap: round;
+  animation: dash 1.4s ease-in-out infinite;
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dash {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+/* Form Footer / Lapor Admin */
+.form-footer {
+  display: flex;
+  align-items: center;
+}
+
+.link-lapor {
+  background: none;
+  border: none;
+  color: var(--cyan-label);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  transition: all var(--transition-speed);
+}
+
+.link-lapor:hover {
+  color: #7dd3fc;
+  transform: translateX(2px);
+}
+
+.dot-bullet {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* =======================================================
+   RIGHT PANEL (HERO IMAGE & GLASS CARD)
+   ======================================================= */
+.right-panel {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 60px 60px;
+  overflow: hidden;
+  background-color: #06101e;
+}
+
+/* Facility Background with Local Water Treatment Image */
+.facility-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(180deg, rgba(7, 21, 38, 0.25) 0%, rgba(7, 21, 38, 0.75) 100%),
+    url('facility-bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: contrast(1.05) saturate(1.1);
+  transform: scale(1.02);
+  transition: transform 12s ease;
+}
+
+.right-panel:hover .facility-bg {
+  transform: scale(1.05);
+}
+
+/* Glassmorphism Info Card */
+.glass-info-card {
+  position: relative;
+  z-index: 2;
+  max-width: 480px;
+  background: var(--card-glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-glass-border);
+  border-radius: 20px;
+  padding: 30px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cyan-accent);
+}
+
+.badge-icon {
+  stroke: var(--cyan-accent);
+  filter: drop-shadow(0 0 8px rgba(0, 168, 255, 0.4));
+}
+
+.badge-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.card-headline {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--text-white);
+  letter-spacing: -0.2px;
+}
+
+.card-description {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* =======================================================
+   MODAL POPUP (LAPOR ADMIN)
+   ======================================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 10, 20, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  transition: opacity var(--transition-speed);
+}
+
+.modal-card {
+  background: #0d1e34;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 26px;
+  cursor: pointer;
+  line-height: 1;
+  transition: color var(--transition-speed);
+}
+
+.modal-close:hover {
+  color: var(--text-white);
+}
+
+.modal-desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(18, 33, 55, 0.6);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.contact-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan-label);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.contact-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color var(--transition-speed);
+}
+
+.contact-link:hover {
+  color: var(--cyan-accent);
+  text-decoration: underline;
+}
+
+.contact-text {
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.btn-modal-close {
+  background: var(--primary-blue);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-speed);
+}
+
+.btn-modal-close:hover {
+  background: #0060e6;
+}
+
+/* =======================================================
+   UTILITIES & ANIMATIONS
+   ======================================================= */
+.hidden {
+  display: none !important;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* =======================================================
+   RESPONSIVE DESIGN (TABLETS & MOBILE)
+   ======================================================= */
+@media (max-width: 1024px) {
+  .left-panel {
+    flex: 0 0 50%;
+    min-width: 380px;
+    padding: 40px 32px;
+  }
+  
+  .right-panel {
+    padding: 40px 30px;
+  }
+
+  .main-heading {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 860px) {
+  .login-container {
+    flex-direction: column;
+  }
+
+  .left-panel {
+    flex: 1 0 auto;
+    max-width: 100%;
+    min-width: 100%;
+    padding: 50px 24px;
+    box-shadow: none;
+  }
+
+  .right-panel {
+    display: block;
+    min-height: 380px;
+    padding: 30px 20px;
+  }
+
+  .glass-info-card {
+    max-width: 100%;
+  }
+}
