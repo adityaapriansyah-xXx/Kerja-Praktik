@@ -8,30 +8,42 @@ const saltRounds = 10;
 const dbPath = path.join(__dirname, 'pdam.sqlite');
 const db = new DatabaseSync(dbPath);
 
-// Aktifkan WAL mode untuk performa yang lebih baik
+// Aktifkan WAL mode dan penegakan Foreign Key untuk integritas relasional
 try { db.exec('PRAGMA journal_mode=WAL;'); } catch(e) {}
+db.exec('PRAGMA foreign_keys = ON;');
 
-// Buat tabel users jika belum ada
+// Konstanta nilai yang diizinkan pada batasan (constraints) database
+const ALLOWED_ROLES = ['admin', 'user'];
+const ALLOWED_DIVISI = ['Admin', 'Petugas'];
+const ALLOWED_USER_STATUS = ['Aktif', 'Nonaktif'];
+const ALLOWED_LOKASI = ['WTP 1', 'WTP 2', 'WTP 3', 'WTP 4'];
+const ALLOWED_KUALITAS_STATUS = ['Memenuhi Baku Mutu', 'Perhatian / Anomali'];
+const ALLOWED_LOG_KATEGORI = ['Autentikasi', 'Input Data', 'Manajemen User', 'Laporan Kerusakan', 'Sistem'];
+const ALLOWED_LOG_STATUS = ['Sukses', 'Gagal', 'Peringatan'];
+
+// Buat tabel users dengan tipe VARCHAR(n) (agar Length terlihat di DBeaver) + CHECK constraint
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT UNIQUE NOT NULL COLLATE NOCASE,
-    password TEXT NOT NULL,
-    role TEXT NOT NULL,
-    nama TEXT NOT NULL,
-    nip TEXT,
-    divisi TEXT,
-    email TEXT,
-    phone TEXT,
+    username VARCHAR(50) UNIQUE NOT NULL COLLATE NOCASE CHECK(length(trim(username)) >= 3 AND length(username) <= 50),
+    password VARCHAR(255) NOT NULL CHECK(length(password) >= 6 AND length(password) <= 255),
+    plain_password VARCHAR(100),
+    role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK(role IN ('admin', 'user')),
+    nama VARCHAR(100) NOT NULL CHECK(length(trim(nama)) >= 1 AND length(nama) <= 100),
+    nip VARCHAR(50) DEFAULT '' CHECK(nip IS NULL OR length(nip) <= 50),
+    divisi VARCHAR(20) NOT NULL DEFAULT 'Petugas' CHECK(divisi IN ('Admin', 'Petugas')),
+    email VARCHAR(100) DEFAULT '' CHECK(email IS NULL OR length(email) <= 100),
+    phone VARCHAR(25) DEFAULT '' CHECK(phone IS NULL OR length(phone) <= 25),
+    status VARCHAR(15) NOT NULL DEFAULT 'Aktif' CHECK(status IN ('Aktif', 'Nonaktif')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 `);
 
 // Migrasi kolom tambahan jika tabel sudah ada sebelumnya
-try { db.exec('ALTER TABLE users ADD COLUMN email TEXT;'); } catch(e) {}
-try { db.exec('ALTER TABLE users ADD COLUMN phone TEXT;'); } catch(e) {}
-try { db.exec('ALTER TABLE users ADD COLUMN plain_password TEXT;'); } catch(e) {}
-try { db.exec("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'Aktif';"); } catch(e) {}
+try { db.exec('ALTER TABLE users ADD COLUMN email VARCHAR(100) DEFAULT "";'); } catch(e) {}
+try { db.exec('ALTER TABLE users ADD COLUMN phone VARCHAR(25) DEFAULT "";'); } catch(e) {}
+try { db.exec('ALTER TABLE users ADD COLUMN plain_password VARCHAR(100);'); } catch(e) {}
+try { db.exec("ALTER TABLE users ADD COLUMN status VARCHAR(15) NOT NULL DEFAULT 'Aktif';"); } catch(e) {}
 
 // =========================================================
 // TABEL: kualitas_air
@@ -39,27 +51,25 @@ try { db.exec("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'Aktif';"); } ca
 db.exec(`
   CREATE TABLE IF NOT EXISTS kualitas_air (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    no_sample TEXT UNIQUE NOT NULL,
-    waktu TEXT NOT NULL,
-    lokasi TEXT NOT NULL,
-    turbidity REAL NOT NULL,
-    tds REAL NOT NULL,
-    ph REAL NOT NULL,
-    temp REAL NOT NULL,
-    petugas TEXT NOT NULL,
+    no_sample VARCHAR(50) UNIQUE NOT NULL CHECK(length(trim(no_sample)) >= 3 AND length(no_sample) <= 50),
+    waktu VARCHAR(60) NOT NULL CHECK(length(trim(waktu)) >= 1 AND length(waktu) <= 60),
+    lokasi VARCHAR(20) NOT NULL CHECK(lokasi IN ('WTP 1', 'WTP 2', 'WTP 3', 'WTP 4')),
+    turbidity REAL NOT NULL CHECK(turbidity >= 0 AND turbidity <= 5000),
+    tds REAL NOT NULL CHECK(tds >= 0 AND tds <= 50000),
+    ph REAL NOT NULL CHECK(ph >= 0 AND ph <= 14),
+    temp REAL NOT NULL CHECK(temp >= -10 AND temp <= 100),
+    petugas VARCHAR(100) NOT NULL CHECK(length(trim(petugas)) >= 1 AND length(petugas) <= 100),
     petugas_id INTEGER,
-    status TEXT NOT NULL DEFAULT 'Memenuhi Baku Mutu',
-    catatan TEXT DEFAULT '',
-    foto_turbidity TEXT DEFAULT '',
-    foto_tds TEXT DEFAULT '',
-    foto_ph TEXT DEFAULT '',
-    foto_temp TEXT DEFAULT '',
+    status VARCHAR(30) NOT NULL DEFAULT 'Memenuhi Baku Mutu' CHECK(status IN ('Memenuhi Baku Mutu', 'Perhatian / Anomali')),
+    catatan VARCHAR(1000) NOT NULL DEFAULT '' CHECK(length(catatan) <= 1000),
+    foto_turbidity TEXT NOT NULL DEFAULT '' CHECK(length(foto_turbidity) <= 5242880),
+    foto_tds TEXT NOT NULL DEFAULT '' CHECK(length(foto_tds) <= 5242880),
+    foto_ph TEXT NOT NULL DEFAULT '' CHECK(length(foto_ph) <= 5242880),
+    foto_temp TEXT NOT NULL DEFAULT '' CHECK(length(foto_temp) <= 5242880),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (petugas_id) REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (petugas_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
   );
 `);
-
-
 
 // =========================================================
 // TABEL: log_aktivitas
@@ -67,17 +77,179 @@ db.exec(`
 db.exec(`
   CREATE TABLE IF NOT EXISTS log_aktivitas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    waktu TEXT NOT NULL,
-    user TEXT NOT NULL,
+    waktu VARCHAR(60) NOT NULL CHECK(length(trim(waktu)) >= 1 AND length(waktu) <= 60),
+    user VARCHAR(100) NOT NULL CHECK(length(trim(user)) >= 1 AND length(user) <= 100),
     user_id INTEGER,
-    aksi TEXT NOT NULL,
-    kategori TEXT NOT NULL DEFAULT 'Sistem',
-    ip TEXT DEFAULT '-',
-    status TEXT DEFAULT 'Sukses',
+    aksi VARCHAR(500) NOT NULL CHECK(length(trim(aksi)) >= 1 AND length(aksi) <= 500),
+    kategori VARCHAR(30) NOT NULL DEFAULT 'Sistem' CHECK(kategori IN ('Autentikasi', 'Input Data', 'Manajemen User', 'Laporan Kerusakan', 'Sistem')),
+    ip VARCHAR(45) NOT NULL DEFAULT '-' CHECK(length(ip) <= 45),
+    status VARCHAR(20) NOT NULL DEFAULT 'Sukses' CHECK(status IN ('Sukses', 'Gagal', 'Peringatan')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
   );
 `);
+
+/**
+ * Migrasi otomatis tabel lama agar memiliki VARCHAR(n), CHECK, panjang karakter, NOT NULL, dan FOREIGN KEY constraints
+ * Berjalan aman dan idempoten pada database yang sudah berisi data
+ */
+function ensureDatabaseConstraints() {
+  const getTableSql = (tableName) => {
+    const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(tableName);
+    return row ? row.sql : '';
+  };
+
+  const usersSql = getTableSql('users');
+  const kualitasSql = getTableSql('kualitas_air');
+  const logSql = getTableSql('log_aktivitas');
+
+  const needsUsersMigration = !usersSql.includes('username VARCHAR(50)') || !usersSql.includes('role VARCHAR(10)') || !usersSql.includes('length(nip) <= 50');
+  const needsKualitasMigration = !kualitasSql.includes('no_sample VARCHAR(50)') || !kualitasSql.includes('catatan VARCHAR(1000)') || !kualitasSql.includes('ph >= 0 AND ph <= 14');
+  const needsLogMigration = !logSql.includes('aksi VARCHAR(500)') || !logSql.includes('ip VARCHAR(45)') || !logSql.includes("kategori IN ('Autentikasi'");
+
+  if (needsUsersMigration || needsKualitasMigration || needsLogMigration) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+
+      if (needsUsersMigration) {
+        db.exec(`
+          CREATE TABLE users_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username VARCHAR(50) UNIQUE NOT NULL COLLATE NOCASE CHECK(length(trim(username)) >= 3 AND length(username) <= 50),
+            password VARCHAR(255) NOT NULL CHECK(length(password) >= 6 AND length(password) <= 255),
+            plain_password VARCHAR(100),
+            role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK(role IN ('admin', 'user')),
+            nama VARCHAR(100) NOT NULL CHECK(length(trim(nama)) >= 1 AND length(nama) <= 100),
+            nip VARCHAR(50) DEFAULT '' CHECK(nip IS NULL OR length(nip) <= 50),
+            divisi VARCHAR(20) NOT NULL DEFAULT 'Petugas' CHECK(divisi IN ('Admin', 'Petugas')),
+            email VARCHAR(100) DEFAULT '' CHECK(email IS NULL OR length(email) <= 100),
+            phone VARCHAR(25) DEFAULT '' CHECK(phone IS NULL OR length(phone) <= 25),
+            status VARCHAR(15) NOT NULL DEFAULT 'Aktif' CHECK(status IN ('Aktif', 'Nonaktif')),
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          );
+          INSERT INTO users_new (id, username, password, plain_password, role, nama, nip, divisi, email, phone, status, created_at)
+          SELECT
+            id,
+            substr(trim(username), 1, 50),
+            substr(password, 1, 255),
+            plain_password,
+            CASE WHEN role IN ('admin', 'user') THEN role ELSE 'user' END,
+            CASE WHEN length(trim(nama)) > 0 THEN substr(trim(nama), 1, 100) ELSE substr(trim(username), 1, 100) END,
+            substr(COALESCE(nip, ''), 1, 50),
+            CASE WHEN divisi IN ('Admin', 'Petugas') THEN divisi ELSE CASE WHEN role = 'admin' THEN 'Admin' ELSE 'Petugas' END END,
+            substr(COALESCE(email, ''), 1, 100),
+            substr(COALESCE(phone, ''), 1, 25),
+            CASE WHEN status IN ('Aktif', 'Nonaktif') THEN status ELSE 'Aktif' END,
+            COALESCE(created_at, CURRENT_TIMESTAMP)
+          FROM users;
+          DROP TABLE users;
+          ALTER TABLE users_new RENAME TO users;
+        `);
+      }
+
+      if (needsKualitasMigration) {
+        db.exec(`
+          CREATE TABLE kualitas_air_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            no_sample VARCHAR(50) UNIQUE NOT NULL CHECK(length(trim(no_sample)) >= 3 AND length(no_sample) <= 50),
+            waktu VARCHAR(60) NOT NULL CHECK(length(trim(waktu)) >= 1 AND length(waktu) <= 60),
+            lokasi VARCHAR(20) NOT NULL CHECK(lokasi IN ('WTP 1', 'WTP 2', 'WTP 3', 'WTP 4')),
+            turbidity REAL NOT NULL CHECK(turbidity >= 0 AND turbidity <= 5000),
+            tds REAL NOT NULL CHECK(tds >= 0 AND tds <= 50000),
+            ph REAL NOT NULL CHECK(ph >= 0 AND ph <= 14),
+            temp REAL NOT NULL CHECK(temp >= -10 AND temp <= 100),
+            petugas VARCHAR(100) NOT NULL CHECK(length(trim(petugas)) >= 1 AND length(petugas) <= 100),
+            petugas_id INTEGER,
+            status VARCHAR(30) NOT NULL DEFAULT 'Memenuhi Baku Mutu' CHECK(status IN ('Memenuhi Baku Mutu', 'Perhatian / Anomali')),
+            catatan VARCHAR(1000) NOT NULL DEFAULT '' CHECK(length(catatan) <= 1000),
+            foto_turbidity TEXT NOT NULL DEFAULT '' CHECK(length(foto_turbidity) <= 5242880),
+            foto_tds TEXT NOT NULL DEFAULT '' CHECK(length(foto_tds) <= 5242880),
+            foto_ph TEXT NOT NULL DEFAULT '' CHECK(length(foto_ph) <= 5242880),
+            foto_temp TEXT NOT NULL DEFAULT '' CHECK(length(foto_temp) <= 5242880),
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (petugas_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+          );
+          INSERT INTO kualitas_air_new (id, no_sample, waktu, lokasi, turbidity, tds, ph, temp, petugas, petugas_id, status, catatan, foto_turbidity, foto_tds, foto_ph, foto_temp, created_at)
+          SELECT
+            id,
+            substr(trim(no_sample), 1, 50),
+            substr(trim(waktu), 1, 60),
+            CASE WHEN lokasi IN ('WTP 1', 'WTP 2', 'WTP 3', 'WTP 4') THEN lokasi ELSE 'WTP 1' END,
+            CASE WHEN turbidity < 0 THEN 0 WHEN turbidity > 5000 THEN 5000 ELSE turbidity END,
+            CASE WHEN tds < 0 THEN 0 WHEN tds > 50000 THEN 50000 ELSE tds END,
+            CASE WHEN ph < 0 THEN 0 WHEN ph > 14 THEN 14 ELSE ph END,
+            CASE WHEN temp < -10 THEN -10 WHEN temp > 100 THEN 100 ELSE temp END,
+            substr(trim(petugas), 1, 100),
+            CASE WHEN petugas_id IN (SELECT id FROM users) THEN petugas_id ELSE NULL END,
+            CASE WHEN status IN ('Memenuhi Baku Mutu', 'Perhatian / Anomali') THEN status ELSE 'Perhatian / Anomali' END,
+            substr(COALESCE(catatan, ''), 1, 1000),
+            substr(COALESCE(foto_turbidity, ''), 1, 5242880),
+            substr(COALESCE(foto_tds, ''), 1, 5242880),
+            substr(COALESCE(foto_ph, ''), 1, 5242880),
+            substr(COALESCE(foto_temp, ''), 1, 5242880),
+            COALESCE(created_at, CURRENT_TIMESTAMP)
+          FROM kualitas_air;
+          DROP TABLE kualitas_air;
+          ALTER TABLE kualitas_air_new RENAME TO kualitas_air;
+        `);
+      }
+
+      if (needsLogMigration) {
+        db.exec(`
+          CREATE TABLE log_aktivitas_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            waktu VARCHAR(60) NOT NULL CHECK(length(trim(waktu)) >= 1 AND length(waktu) <= 60),
+            user VARCHAR(100) NOT NULL CHECK(length(trim(user)) >= 1 AND length(user) <= 100),
+            user_id INTEGER,
+            aksi VARCHAR(500) NOT NULL CHECK(length(trim(aksi)) >= 1 AND length(aksi) <= 500),
+            kategori VARCHAR(30) NOT NULL DEFAULT 'Sistem' CHECK(kategori IN ('Autentikasi', 'Input Data', 'Manajemen User', 'Laporan Kerusakan', 'Sistem')),
+            ip VARCHAR(45) NOT NULL DEFAULT '-' CHECK(length(ip) <= 45),
+            status VARCHAR(20) NOT NULL DEFAULT 'Sukses' CHECK(status IN ('Sukses', 'Gagal', 'Peringatan')),
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+          );
+          INSERT INTO log_aktivitas_new (id, waktu, user, user_id, aksi, kategori, ip, status, created_at)
+          SELECT
+            id,
+            substr(trim(waktu), 1, 60),
+            substr(trim(user), 1, 100),
+            CASE WHEN user_id IN (SELECT id FROM users) THEN user_id ELSE NULL END,
+            substr(trim(aksi), 1, 500),
+            CASE WHEN kategori IN ('Autentikasi', 'Input Data', 'Manajemen User', 'Laporan Kerusakan', 'Sistem') THEN kategori ELSE 'Sistem' END,
+            substr(COALESCE(NULLIF(ip, ''), '-'), 1, 45),
+            CASE WHEN status IN ('Sukses', 'Gagal', 'Peringatan') THEN status ELSE 'Sukses' END,
+            COALESCE(created_at, CURRENT_TIMESTAMP)
+          FROM log_aktivitas;
+          DROP TABLE log_aktivitas;
+          ALTER TABLE log_aktivitas_new RENAME TO log_aktivitas;
+        `);
+      }
+
+      db.exec('COMMIT;');
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch(_) {}
+      console.error('Gagal migrasi batasan database:', err);
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+  }
+
+  // Pastikan indeks unik parsial & indeks performa selalu tersedia
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nip_unique
+      ON users(nip) WHERE nip IS NOT NULL AND trim(nip) != '' AND nip != '-';
+    CREATE INDEX IF NOT EXISTS idx_users_role_status ON users(role, status);
+    CREATE INDEX IF NOT EXISTS idx_kualitas_petugas_id ON kualitas_air(petugas_id);
+    CREATE INDEX IF NOT EXISTS idx_kualitas_lokasi ON kualitas_air(lokasi);
+    CREATE INDEX IF NOT EXISTS idx_kualitas_status ON kualitas_air(status);
+    CREATE INDEX IF NOT EXISTS idx_kualitas_created_at ON kualitas_air(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_log_user_id ON log_aktivitas(user_id);
+    CREATE INDEX IF NOT EXISTS idx_log_kategori ON log_aktivitas(kategori);
+  `);
+}
+
+ensureDatabaseConstraints();
 
 // Seed default users jika belum ada (tidak mereset database atau data yang sudah ada)
 const seedUsers = [
@@ -282,9 +454,18 @@ function updateUserProfile(userId, { nama, username, email, phone }) {
   const cleanEmail = (email || '').trim();
   const cleanPhone = (phone || '').trim();
 
-  // Validasi format username
-  if (cleanUsername.length < 3) {
-    return { success: false, message: 'Username minimal harus 3 karakter.' };
+  // Validasi panjang & format sesuai batasan tabel
+  if (cleanNama.length === 0 || cleanNama.length > 100) {
+    return { success: false, message: 'Nama lengkap harus antara 1 hingga 100 karakter.' };
+  }
+  if (cleanUsername.length < 3 || cleanUsername.length > 50 || /\s/.test(cleanUsername)) {
+    return { success: false, message: 'Username harus 3–50 karakter tanpa spasi.' };
+  }
+  if (cleanEmail.length > 100) {
+    return { success: false, message: 'Email maksimal 100 karakter.' };
+  }
+  if (cleanPhone.length > 25) {
+    return { success: false, message: 'Nomor telepon/WhatsApp maksimal 25 karakter.' };
   }
 
   // Periksa apakah username sudah dipakai oleh user lain
@@ -317,8 +498,8 @@ function updateUserPasswordWithVerification(userId, currentPassword, newPassword
     return { success: false, message: 'Kata sandi saat ini dan kata sandi baru wajib diisi.' };
   }
 
-  if (newPassword.length < 6) {
-    return { success: false, message: 'Kata sandi baru minimal harus 6 karakter.' };
+  if (newPassword.length < 6 || newPassword.length > 100) {
+    return { success: false, message: 'Kata sandi baru harus antara 6 hingga 100 karakter.' };
   }
 
   const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
@@ -370,8 +551,8 @@ function resetPetugasPassword(id, newPassword) {
   if (!id) {
     return { success: false, message: 'ID petugas tidak valid.' };
   }
-  if (!newPassword || typeof newPassword !== 'string' || newPassword.trim().length < 6) {
-    return { success: false, message: 'Password baru minimal 6 karakter.' };
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.trim().length < 6 || newPassword.trim().length > 100) {
+    return { success: false, message: 'Password baru harus antara 6 hingga 100 karakter.' };
   }
   const idNum = parseInt(id, 10);
   const user = db.prepare('SELECT id, nama, username, role FROM users WHERE id = ?').get(idNum);
@@ -403,6 +584,25 @@ function savePetugas({ id, nama, username, password, nip, divisi, wa, status }) 
   const cleanStatus = (status || 'Aktif').trim();
   const cleanPassword = (password || 'pdam1234').trim();
 
+  if (cleanNama.length === 0 || cleanNama.length > 100) {
+    return { success: false, message: 'Nama lengkap harus antara 1 hingga 100 karakter.' };
+  }
+  if (cleanUsername.length < 3 || cleanUsername.length > 50 || /\s/.test(cleanUsername)) {
+    return { success: false, message: 'Username harus 3–50 karakter tanpa spasi.' };
+  }
+  if (cleanNip.length > 50) {
+    return { success: false, message: 'NIP maksimal 50 karakter.' };
+  }
+  if (cleanWa.length > 25) {
+    return { success: false, message: 'Nomor WhatsApp maksimal 25 karakter.' };
+  }
+  if (!ALLOWED_DIVISI.includes(cleanDivisi)) {
+    return { success: false, message: 'Divisi harus bernilai "Admin" atau "Petugas".' };
+  }
+  if (!ALLOWED_USER_STATUS.includes(cleanStatus)) {
+    return { success: false, message: 'Status akun harus bernilai "Aktif" atau "Nonaktif".' };
+  }
+
   const idNum = parseInt(id, 10);
 
   if (idNum > 0) {
@@ -411,6 +611,13 @@ function savePetugas({ id, nama, username, password, nip, divisi, wa, status }) 
     const existing = checkStmt.get(cleanUsername, idNum);
     if (existing) {
       return { success: false, message: `Username "${cleanUsername}" sudah digunakan oleh petugas lain.` };
+    }
+
+    if (cleanNip && cleanNip !== '-') {
+      const dupNip = db.prepare('SELECT id FROM users WHERE nip = ? AND id != ?').get(cleanNip, idNum);
+      if (dupNip) {
+        return { success: false, message: `NIP "${cleanNip}" sudah terdaftar pada akun lain.` };
+      }
     }
 
     const updateStmt = db.prepare(`
@@ -423,10 +630,21 @@ function savePetugas({ id, nama, username, password, nip, divisi, wa, status }) 
     return { success: true, message: `Data petugas "${cleanNama}" berhasil diperbarui.` };
   } else {
     // Mode Tambah Baru
+    if (cleanPassword.length < 6 || cleanPassword.length > 100) {
+      return { success: false, message: 'Password awal harus antara 6 hingga 100 karakter.' };
+    }
+
     const checkStmt = db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE');
     const existing = checkStmt.get(cleanUsername);
     if (existing) {
       return { success: false, message: `Username "${cleanUsername}" sudah terdaftar. Gunakan username lain.` };
+    }
+
+    if (cleanNip && cleanNip !== '-') {
+      const dupNip = db.prepare('SELECT id FROM users WHERE nip = ?').get(cleanNip);
+      if (dupNip) {
+        return { success: false, message: `NIP "${cleanNip}" sudah terdaftar pada akun lain.` };
+      }
     }
 
     const hashedPassword = bcrypt.hashSync(cleanPassword, saltRounds);
@@ -534,17 +752,55 @@ function getKualitasAirByPetugas(petugasId) {
  * Menyimpan data kualitas air baru ke database
  */
 function saveKualitasAir({ no_sample, waktu, lokasi, turbidity, tds, ph, temp, petugas, petugas_id, catatan, foto_turbidity, foto_tds, foto_ph, foto_temp }) {
-  if (!no_sample || !lokasi || !petugas) {
-    return { success: false, message: 'Data tidak lengkap.' };
+  const cleanSample = (no_sample || '').trim();
+  const cleanWaktu = (waktu || '').trim();
+  const cleanLokasi = (lokasi || '').trim();
+  const cleanPetugas = (petugas || '').trim();
+  const cleanCatatan = (catatan || '').trim();
+
+  if (!cleanSample || !cleanWaktu || !cleanLokasi || !cleanPetugas) {
+    return { success: false, message: 'Nomor sample, waktu, lokasi, dan petugas wajib diisi.' };
+  }
+  if (cleanSample.length < 3 || cleanSample.length > 50) {
+    return { success: false, message: 'Nomor sample harus antara 3 hingga 50 karakter.' };
+  }
+  if (cleanWaktu.length > 60) {
+    return { success: false, message: 'Format waktu maksimal 60 karakter.' };
+  }
+  if (cleanPetugas.length > 100) {
+    return { success: false, message: 'Nama petugas maksimal 100 karakter.' };
+  }
+  if (cleanCatatan.length > 1000) {
+    return { success: false, message: 'Catatan pemeriksaan maksimal 1000 karakter.' };
+  }
+  for (const [label, foto] of [['Turbidity', foto_turbidity], ['TDS', foto_tds], ['pH', foto_ph], ['Temperatur', foto_temp]]) {
+    if (foto && String(foto).length > 5242880) {
+      return { success: false, message: `Ukuran foto ${label} melebihi batas maksimal 5MB.` };
+    }
+  }
+  if (!ALLOWED_LOKASI.includes(cleanLokasi)) {
+    return { success: false, message: 'Lokasi sampling harus salah satu dari: WTP 1, WTP 2, WTP 3, atau WTP 4.' };
+  }
+  if (!Number.isFinite(turbidity) || turbidity < 0 || turbidity > 5000) {
+    return { success: false, message: 'Nilai Turbidity harus berupa angka antara 0 hingga 5000 NTU.' };
+  }
+  if (!Number.isFinite(tds) || tds < 0 || tds > 50000) {
+    return { success: false, message: 'Nilai TDS harus berupa angka antara 0 hingga 50000 mg/L.' };
+  }
+  if (!Number.isFinite(ph) || ph < 0 || ph > 14) {
+    return { success: false, message: 'Nilai pH harus berupa angka antara 0 hingga 14.' };
+  }
+  if (!Number.isFinite(temp) || temp < -10 || temp > 100) {
+    return { success: false, message: 'Nilai Temperatur harus berupa angka antara -10 hingga 100 °C.' };
   }
 
   const isNormal = turbidity <= 3.0 && tds <= 300 && (ph >= 6.5 && ph <= 8.5);
   const status = isNormal ? 'Memenuhi Baku Mutu' : 'Perhatian / Anomali';
 
   // Cek apakah no_sample sudah ada
-  const existing = db.prepare('SELECT id FROM kualitas_air WHERE no_sample = ?').get(no_sample);
+  const existing = db.prepare('SELECT id FROM kualitas_air WHERE no_sample = ?').get(cleanSample);
   if (existing) {
-    return { success: false, message: `Nomor sample "${no_sample}" sudah ada di database.` };
+    return { success: false, message: `Nomor sample "${cleanSample}" sudah ada di database.` };
   }
 
   const stmt = db.prepare(`
@@ -553,13 +809,13 @@ function saveKualitasAir({ no_sample, waktu, lokasi, turbidity, tds, ph, temp, p
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   stmt.run(
-    no_sample, waktu, lokasi,
+    cleanSample, cleanWaktu, cleanLokasi,
     turbidity, tds, ph, temp,
-    petugas, petugas_id || null, status,
-    catatan || '',
+    cleanPetugas, petugas_id || null, status,
+    cleanCatatan,
     foto_turbidity || '', foto_tds || '', foto_ph || '', foto_temp || ''
   );
-  return { success: true, message: `Data kualitas air ${no_sample} berhasil disimpan.`, status };
+  return { success: true, message: `Data kualitas air ${cleanSample} berhasil disimpan.`, status };
 }
 
 /**
@@ -600,10 +856,17 @@ function getAllLog() {
  */
 function addLog({ waktu, user, user_id, aksi, kategori, ip, status }) {
   try {
+    const safeUser = ((user && String(user).trim()) ? String(user).trim() : 'Sistem').slice(0, 100);
+    const safeAksi = ((aksi && String(aksi).trim()) ? String(aksi).trim() : '-').slice(0, 500);
+    const safeKategori = ALLOWED_LOG_KATEGORI.includes(kategori) ? kategori : 'Sistem';
+    const safeStatus = ALLOWED_LOG_STATUS.includes(status) ? status : 'Sukses';
+    const safeWaktu = ((waktu && String(waktu).trim()) ? String(waktu).trim() : new Date().toISOString()).slice(0, 60);
+    const safeIp = String(ip || '-').slice(0, 45);
+
     db.prepare(`
       INSERT INTO log_aktivitas (waktu, user, user_id, aksi, kategori, ip, status)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(waktu || new Date().toISOString(), user, user_id || null, aksi, kategori || 'Sistem', ip || '-', status || 'Sukses');
+    `).run(safeWaktu, safeUser, user_id || null, safeAksi, safeKategori, safeIp, safeStatus);
     return { success: true };
   } catch (e) {
     return { success: false, message: e.message };
